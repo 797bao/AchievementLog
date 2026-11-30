@@ -1,0 +1,48 @@
+/* Journal (phone): OneNote dark look, same as the Log app's Ctrl+G window. */
+.journal { position: fixed; inset: 0; z-index: 2000; background: #1f1f1f; color: #e8e8e8; font: 14px "Segoe UI", Roboto, system-ui, sans-serif; overflow: hidden; }
+.journal * { box-sizing: border-box; }
+.jr-screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: #1f1f1f; animation: jr-in .18s ease; }
+@keyframes jr-in { from { transform: translateX(12%); opacity: .6; } to { transform: none; opacity: 1; } }
+.jr-top { height: 52px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid #2e2e2e; }
+.jr-t { flex: 1; min-width: 0; font-weight: 600; font-size: 18px; color: #fff; display: flex; align-items: center; gap: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jr-t-small { font-size: 14px; font-weight: 400; color: #aaa; }
+.jr-nb { width: 12px; height: 16px; border-radius: 2px; background: #b58fd6; flex: none; }
+.jr-ib { width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: #ddd; font-size: 22px; cursor: pointer; flex: none; -webkit-tap-highlight-color: transparent; }
+.jr-ib:active { background: #333; }
+.jr-ib svg { width: 18px; height: 18px; fill: #ddd; }
+.jr-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.jr-today { margin: 14px; padding: 16px; border-radius: 10px; background: #2a2533; border: 1px solid #4a3f5c; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.jr-today:active { background: #332c3e; }
+.jr-k { color: #c9b3e6; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
+.jr-big { color: #fff; font-size: 23px; font-weight: 300; margin-top: 4px; }
+.jr-sect { padding: 14px 16px 6px; color: #a6a6a6; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+.jr-row { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 16px; border-bottom: 1px solid #262626; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.jr-row:active { background: #2a2a2a; }
+.jr-tab { width: 12px; height: 18px; border-radius: 2px; flex: none; }
+.jr-main { flex: 1; min-width: 0; }
+.jr-title { color: #eee; font-size: 15px; }
+.jr-dim { color: #9a9a9a; font-style: italic; }
+.jr-sub { color: #a6a6a6; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.jr-n { color: #777; font-size: 12px; }
+.jr-note { padding: 18px 16px; color: #8a8a8a; font-size: 13px; }
+.jr-fab { position: absolute; right: 16px; bottom: 18px; height: 46px; padding: 0 18px; border-radius: 23px; background: #7a4fa8; color: #fff; display: flex; align-items: center; gap: 8px; font-weight: 600; box-shadow: 0 6px 16px rgba(0,0,0,.5); cursor: pointer; }
+.jr-search { margin: 10px 12px; height: 40px; flex: none; border-radius: 8px; background: #2d2d2d; border: 1px solid #3c3c3c; display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+.jr-search svg { width: 14px; height: 14px; fill: #999; flex: none; }
+.jr-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font-size: 15px; }
+.journal mark { background: #6b5a1e; color: #fff; border-radius: 2px; }
+.jr-page { padding: 16px 18px 160px; }
+.jr-ptitle { width: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: 26px "Calibri Light", Calibri, "Segoe UI Light", Roboto, sans-serif; font-weight: 300; padding: 0; }
+.jr-pline { width: 60%; border-top: 1px solid #5c5c5c; margin: 4px 0 6px; }
+.jr-pwhen { color: #a6a6a6; font: 12px Calibri, "Segoe UI", Roboto, sans-serif; margin-bottom: 16px; display: flex; gap: 14px; }
+.jr-pbody { outline: 0; color: #e8e8e8; font: 17px/1.45 Calibri, "Segoe UI", Roboto, "Segoe UI Emoji", sans-serif; white-space: pre-wrap; word-wrap: break-word; min-height: 50vh; caret-color: #fff; }
+.jr-pbody div { min-height: 1.4em; }
+.jr-pbody blockquote { margin: 0 0 0 22px; }
+.jr-pbody ol, .jr-pbody ul { margin: 0; padding-left: 24px; }
+.jr-pbody ol[type="a"] { list-style-type: lower-alpha; }
+.jr-pbody table { border-collapse: collapse; }
+.jr-pbody td { border: 1px solid #6a6a6a; padding: 3px 8px; vertical-align: top; }
+.jr-pbody a { color: #7fb3ff; }
+.jr-saved { color: #a6a6a6; font-size: 12px; padding-right: 8px; flex: none; }
+.jr-center { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; }
+.jr-lock { font-size: 22px; color: #fff; }
+.jr-btn { margin-top: 10px; height: 40px; padding: 0 18px; border-radius: 6px; border: 1px solid #8a5fb8; background: #7a4fa8; color: #fff; font-size: 14px; }

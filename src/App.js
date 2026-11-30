@@ -10,6 +10,7 @@ import Quests from './Quests';
 import Inbox from './Inbox';
 import Planner from './Planner/Planner';
 import Docs from './Docs/Docs';
+import Journal from './Journal/Journal';
 import ShapeIcon from './ShapeIcon';
 import './App.css';
 
@@ -48,11 +49,13 @@ const DEV_ITEMS = [
 const ROUTE_BASE = process.env.PUBLIC_URL || '';
 const PLANNER_ROUTE = ROUTE_BASE + '/planner';
 const DOCS_ROUTE = ROUTE_BASE + '/docs';
+const JOURNAL_ROUTE = ROUTE_BASE + '/journal';   // Life Log diary on the phone (MyStats "Journal" button)
 function sectionFromPath(pathname) {
   // Case-insensitive so /Planner, /PLANNER, /planner all work.
   const p = (pathname || '').toLowerCase().replace(/\/+$/, ''); // strip trailing slashes
   if (p === PLANNER_ROUTE.toLowerCase()) return 'planner';
   if (p === DOCS_ROUTE.toLowerCase()) return 'docs';
+  if (p === JOURNAL_ROUTE.toLowerCase()) return 'journal';
   return null;
 }
 
@@ -81,7 +84,9 @@ function App() {
       ? PLANNER_ROUTE
       : activeSection === 'docs'
         ? DOCS_ROUTE
-        : ROUTE_BASE + '/';
+        : activeSection === 'journal'
+          ? JOURNAL_ROUTE
+          : ROUTE_BASE + '/';
     if (window.location.pathname !== target) {
       window.history.pushState(null, '', target + window.location.search + window.location.hash);
     }
@@ -452,7 +457,7 @@ function App() {
 
   return (
     <div className="app">
-      {activeSection !== 'planner' && (
+      {activeSection !== 'planner' && activeSection !== 'journal' && (
         <button className="hamburger" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle menu">
           <span></span><span></span><span></span>
         </button>
@@ -700,6 +705,11 @@ function App() {
         authReady
           ? <Docs key={user ? user.uid : 'anon'} isOwner={isOwner} onExit={() => setActiveSection('inbox')} />
           : <div className="docs"><div className="docs-loading">Loading docs&hellip;</div></div>
+      )}
+      {activeSection === 'journal' && (
+        authReady
+          ? <Journal key={user ? user.uid : 'anon'} isOwner={isOwner} onSignIn={handleSignIn} />
+          : <div className="journal" style={{ position: 'fixed', inset: 0, background: '#1f1f1f' }} />
       )}
     </div>
   );
