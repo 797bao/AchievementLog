@@ -133,24 +133,25 @@ export default function Journal({ isOwner, onSignIn }) {
     );
   }
 
-  const header = (title, { backBtn = true, right = null, small = false } = {}) => (
+  // Top-left is always navigation (☰ all months on the main screen, ‹ back everywhere else); top-right is search.
+  const searchIcon = <svg viewBox="0 0 16 16"><path d="M10.7 9.6a5.5 5.5 0 1 0-1.1 1.1l3.9 3.9 1.1-1.1-3.9-3.9zM6.2 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" /></svg>;
+  const searchBtn = <div className="jr-ib" onClick={openSearch} aria-label="Search">{searchIcon}</div>;
+  const header = (title, { home = false, search = true, small = false } = {}) => (
     <div className="jr-top">
-      {backBtn && <div className="jr-ib" onClick={back} aria-label="Back">‹</div>}
-      <div className={'jr-t' + (small ? ' jr-t-small' : '')}>{!backBtn && <span className="jr-nb" />}{title}</div>
-      {right}
+      {home
+        ? <div className="jr-ib" onClick={() => push({ v: 'months' })} aria-label="All months">☰</div>
+        : <div className="jr-ib" onClick={back} aria-label="Back">‹</div>}
+      <div className={'jr-t' + (small ? ' jr-t-small' : '')}>{home && <span className="jr-nb" />}{title}</div>
+      {search && searchBtn}
     </div>
   );
-  const searchIcon = <svg viewBox="0 0 16 16"><path d="M10.7 9.6a5.5 5.5 0 1 0-1.1 1.1l3.9 3.9 1.1-1.1-3.9-3.9zM6.2 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" /></svg>;
 
   let screen;
   if (view.v === 'home') {
     const recent = monthPages(today.month).slice().sort((a, b) => (b[1].created || 0) - (a[1].created || 0));
     screen = (
       <section className="jr-screen">
-        {header('Life Log', { backBtn: false, right: (<>
-          <div className="jr-ib" onClick={openSearch} aria-label="Search">{searchIcon}</div>
-          <div className="jr-ib" onClick={() => push({ v: 'months' })} aria-label="All months">☰</div>
-        </>) })}
+        {header('Life Log', { home: true })}
         <div className="jr-scroll">
           {sections === null ? <div className="jr-note">Loading…</div> : (<>
             <div className="jr-today" onClick={() => (todayPage ? openPage(today.month, todayPage[0]) : addPage())}>
@@ -203,7 +204,7 @@ export default function Journal({ isOwner, onSignIn }) {
     const snip = (text) => { const t = (text || '').replace(/\s+/g, ' '); const i = t.toLowerCase().indexOf(q); if (i < 0) return t.slice(0, 80); const a = Math.max(0, i - 12); return <>{a ? '…' : ''}{t.slice(a, i)}<mark>{t.slice(i, i + q.length)}</mark>{t.slice(i + q.length, i + q.length + 60)}</>; };
     screen = (
       <section className="jr-screen">
-        {header('Search')}
+        {header('Search', { search: false })}
         <div className="jr-search">{searchIcon}<input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search every page" /></div>
         <div className="jr-scroll">
           <div className="jr-sect">{!allPages ? 'Loading every page…' : q ? `${hits.length} page${hits.length === 1 ? '' : 's'}` : 'Type to search'}</div>
