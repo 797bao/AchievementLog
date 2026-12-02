@@ -1,6 +1,8 @@
 // Insights - the advisor's insights (advisor/insights/<day>/<morning|evening>),
 // written by the cloud "Advisor morning/evening insight" runs (6 AM / 8:30 PM,
-// only when something matters). Each is one short line starting with an emoji.
+// only when something matters). Each has a short title and one line of detail.
+// Only two marks, from the kind: a warning sign for what needs attention
+// (risk, drift, goal, sickness) and a thumbs up for good news (progress, streak).
 //
 // Opened on its own from the MyStats insight widget (no app bottom bar):
 //   list   - one quiet row per insight (emoji, line, time), days as small labels.
@@ -14,12 +16,10 @@ import { ref, onValue, query, orderByKey, limitToLast } from 'firebase/database'
 import { database } from '../firebase';
 import './Insights.css';
 
-// Leading emoji (if the line starts with one) split from the rest.
-const EMOJI_RE = /^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*/u;
-function splitEmoji(text) {
-  const m = (text || '').match(EMOJI_RE);
-  return m ? [m[1], text.slice(m[0].length)] : ['✦', text || ''];
-}
+const GOOD = new Set(['progress', 'streak']);
+const mark = (kind) => (GOOD.has(kind) ? '\u{1F44D}' : '\u26A0\uFE0F');
+const clean = (t) => String(t || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
+const titleOf = (r) => clean(r.title) || clean(r.text);
 
 function dayLabel(ymd) {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -70,15 +70,15 @@ export default function Insights({ isOwner, onSignIn }) {
   // ── one insight ──
   if (open >= 0 && rows && rows[open]) {
     const r = rows[open];
-    const [emoji, text] = splitEmoji(r.text);
     return (
       <div className="insights">
         <div className="ins-top">
           <button className="ins-ib" aria-label="Back to the list" onClick={() => setOpen(-1)}>&#8592;</button>
         </div>
         <div className="ins-detail">
-          <div className="ins-emoji">{emoji}</div>
-          <div className="ins-full">{text}</div>
+          <div className={'ins-emoji' + (GOOD.has(r.kind) ? ' good' : '')}>{mark(r.kind)}</div>
+          <div className="ins-title">{titleOf(r)}</div>
+          {r.title && <div className="ins-full">{clean(r.text)}</div>}
           <div className="ins-when">{dayLabel(r.date)} &middot; {r.time}</div>
         </div>
         <div className="ins-bottom">
@@ -116,13 +116,12 @@ export default function Insights({ isOwner, onSignIn }) {
       const label = dayLabel(r.date);
       const header = label !== lastDay ? <div className="ins-day" key={'d' + r.date}>{label}</div> : null;
       lastDay = label;
-      const [emoji, text] = splitEmoji(r.text);
       return (
         <React.Fragment key={r.date + r.slot}>
           {header}
           <button className="ins-row" onClick={() => setOpen(i)}>
-            <span className="ins-row-emoji">{emoji}</span>
-            <span className="ins-row-text">{text}</span>
+            <span className={'ins-row-emoji' + (GOOD.has(r.kind) ? ' good' : '')}>{mark(r.kind)}</span>
+            <span className="ins-row-text">{titleOf(r)}</span>
             <span className="ins-row-time">{r.time}</span>
           </button>
         </React.Fragment>
@@ -135,6 +134,7 @@ export default function Insights({ isOwner, onSignIn }) {
       <div className="ins-top">
         <button className="ins-ib" aria-label="Close" onClick={closeInsights}>&#10005;</button>
         <div className="ins-t">Insights</div>
+        {rows && rows.length > 0 && <span className="ins-count">{rows.length}</span>}
       </div>
       <div className="ins-list">{body}</div>
     </div>
