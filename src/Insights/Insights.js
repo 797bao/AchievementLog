@@ -6,9 +6,12 @@
 // screens, like the Journal:
 //   list   - every insight, newest first, grouped by day. Top-left x closes.
 //   detail - one insight in full, with back and previous / next.
-// Android back steps detail -> list -> close (history entries + the app's back).
+// Back (top-left arrow or the phone's back button) goes detail -> list -> close.
+// The app asks window.__insightsBack() first; it returns true when it stepped
+// back inside the page, false when the app should close the screen. (Browser
+// history isn't used: the site's deep-link redirect adds entries of its own.)
 // Closing calls the app (window.MyStatsApp.close()); in a browser it goes back.
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ref, onValue, query, orderByKey, limitToLast } from 'firebase/database';
 import { database } from '../firebase';
 import './Insights.css';
@@ -52,16 +55,15 @@ export default function Insights({ isOwner, onSignIn }) {
     }, (e) => setError(e.message));
   }, [isOwner]);
 
-  // Detail screen = one history entry, so the phone's back returns to the list.
-  const show = useCallback((i) => {
-    if (open === -1) window.history.pushState({ insight: i }, '');
-    else window.history.replaceState({ insight: i }, '');
-    setOpen(i);
-  }, [open]);
+  const show = (i) => setOpen(i);
+  const openRef = useRef(open);
+  openRef.current = open;
   useEffect(() => {
-    const onPop = () => setOpen(-1);
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.__insightsBack = () => {
+      if (openRef.current >= 0) { setOpen(-1); return true; }
+      return false;
+    };
+    return () => { delete window.__insightsBack; };
   }, []);
 
   if (open >= 0 && rows && rows[open]) {
@@ -69,10 +71,8 @@ export default function Insights({ isOwner, onSignIn }) {
     return (
       <div className="insights">
         <div className="ins-top">
-          <button className="ins-ib" aria-label="Back" onClick={() => window.history.back()}>&#8592;</button>
+          <button className="ins-ib" aria-label="Back to the list" onClick={() => setOpen(-1)}>&#8592;</button>
           <div className="ins-t">{prettyDay(r.date)}</div>
-          <button className="ins-ib" aria-label="Newer" disabled={open === 0} onClick={() => show(open - 1)}>&#8249;</button>
-          <button className="ins-ib" aria-label="Older" disabled={open === rows.length - 1} onClick={() => show(open + 1)}>&#8250;</button>
         </div>
         <div className="ins-detail">
           <div className="ins-meta">
@@ -82,7 +82,11 @@ export default function Insights({ isOwner, onSignIn }) {
             <span>{prettyDay(r.date, true)} &middot; {r.slot === 'morning' ? 'Morning' : 'Evening'} &middot; {r.time}</span>
           </div>
           <div className="ins-full">{r.text}</div>
-          <div className="ins-pos">{open + 1} of {rows.length}</div>
+        </div>
+        <div className="ins-bottom">
+          <button className="ins-nav" disabled={open === 0} onClick={() => show(open - 1)}>&#8249; Newer</button>
+          <span className="ins-pos">{open + 1} of {rows.length}</span>
+          <button className="ins-nav" disabled={open === rows.length - 1} onClick={() => show(open + 1)}>Older &#8250;</button>
         </div>
       </div>
     );
