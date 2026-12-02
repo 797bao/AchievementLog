@@ -52,7 +52,12 @@ function closeInsights() {
 export default function Insights({ isOwner, onSignIn }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
-  const [open, setOpen] = useState(-1); // index into rows, -1 = list
+  // The open insight, by key ("<date>/<slot>"), so a new insight landing while
+  // one is open doesn't shift it to another; null = list.
+  const [openKey, setOpenKey] = useState(null);
+  const keyOf = (r) => r.date + '/' + r.slot;
+  const open = openKey && rows ? rows.findIndex((r) => keyOf(r) === openKey) : -1;
+  const setOpen = (i) => setOpenKey(i >= 0 && rows && rows[i] ? keyOf(rows[i]) : null);
 
   useEffect(() => {
     if (!isOwner) return undefined;
