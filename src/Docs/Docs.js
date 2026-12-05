@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import './Docs.css';
 import useDocsFirebase from './hooks/useDocsFirebase';
 import useLogFirebase from './hooks/useLogFirebase';
@@ -50,17 +50,25 @@ function DocsInner({ isOwner, onExit }) {
     () => (window.location.hash.toLowerCase() === '#log' ? todayKey() : null)
   );
 
+  // Deep link #recaps (the phone's Quest button, 2026-12-05): open the doc titled
+  // "Recaps" scrolled to the bottom - the newest recap. Read once at load.
+  const wantRecaps = useRef(window.location.hash.toLowerCase() === '#recaps');
+  const scrollRecapsToEnd = useRef(false);
+  const mainRef = useRef(null);
+  const recapsId = Object.keys(docs || {}).find((id) => (docs[id].title || '').trim().toLowerCase() === 'recaps') || null;
+
   // Keep the hash in sync so the address bar is always bookmarkable:
-  // any log page shows #log; leaving the log clears it. replaceState avoids
-  // polluting browser history with every day switch (and doesn't fire
-  // hashchange, so it can't loop with the listener below).
+  // any log page shows #log, the Recaps doc shows #recaps, anything else clears it.
+  // replaceState avoids polluting browser history with every day switch (and
+  // doesn't fire hashchange, so it can't loop with the listener below).
   useEffect(() => {
     const { pathname, search, hash } = window.location;
-    const want = logView ? '#log' : '';
+    const want = logView ? '#log' : (activeDocId && activeDocId === recapsId ? '#recaps' : '');
+    if (isLoading) return;                       // don't drop #recaps before the docs arrive
     if (hash !== want) {
       window.history.replaceState(null, '', pathname + search + want);
     }
-  }, [logView]);
+  }, [logView, activeDocId, recapsId, isLoading]);
 
   // Typing #log into the address bar of an ALREADY-OPEN tab doesn't reload
   // the page — it only fires hashchange. Catch it and jump to today.
@@ -92,12 +100,43 @@ function DocsInner({ isOwner, onExit }) {
   // exist, leave it null — the editor area shows an empty state.
   useEffect(() => {
     if (isLoading) return;
+    if (wantRecaps.current && recapsId && !logView) {          // #recaps deep link wins once
+      wantRecaps.current = false;
+      scrollRecapsToEnd.current = true;
+      setActiveDocId(recapsId);
+      return;
+    }
     if (activeDocId && docs[activeDocId]) return;
     const ids = Object.keys(docs || {});
     if (ids.length === 0) return;
     const sorted = ids.sort((a, b) => (docs[b].updatedAt || 0) - (docs[a].updatedAt || 0));
     setActiveDocId(sorted[0]);
-  }, [isLoading, docs, activeDocId]);
+  }, [isLoading, docs, activeDocId, recapsId, logView]);
+
+  // #recaps: keep the page pinned to the bottom (the newest recap) while the doc
+  // renders and its images load - until the user scrolls or touches, or 4 s pass.
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!scrollRecapsToEnd.current || !main || !activeDocId || activeDocId !== recapsId) return undefined;
+    let done = false;
+    const pin = () => { if (!done) main.scrollTop = main.scrollHeight; };
+    const ro = new ResizeObserver(pin);
+    ro.observe(main);
+    Array.from(main.children).forEach((c) => ro.observe(c));
+    const finish = () => {
+      if (done) return;
+      done = true;
+      scrollRecapsToEnd.current = false;
+      ro.disconnect();
+      main.removeEventListener('wheel', finish);
+      main.removeEventListener('touchstart', finish);
+    };
+    main.addEventListener('wheel', finish, { passive: true });
+    main.addEventListener('touchstart', finish, { passive: true });
+    pin();
+    const t = setTimeout(finish, 4000);
+    return () => { clearTimeout(t); finish(); };
+  }, [activeDocId, recapsId]);
 
   const activeDoc = activeDocId ? docs[activeDocId] : null;
 
@@ -177,9 +216,9 @@ function DocsInner({ isOwner, onExit }) {
   return (
     <div className="docs">
       {/* Doc-picker button — only visible on mobile via CSS media query.
-          Sits top-right so it doesn't collide with the main-app hamburger
-          (top-left). Labeled "Docs" so users know this opens the doc list,
-          not the section switcher. */}
+          Sits bottom-right, in the bottom row with the main-app menu button
+          (bottom-left); the list opens as a bottom sheet. Labeled "Docs" so
+          users know this opens the doc list, not the section switcher. */}
       <button
         className="docs-hamburger"
         aria-label="Toggle doc list"
@@ -219,7 +258,7 @@ function DocsInner({ isOwner, onExit }) {
       {logView && (
         <>
           {/* Mobile-only toggle for the rail — sits next to the main-app
-              hamburger. Hidden on desktop via CSS. */}
+              menu button in the bottom row. Hidden on desktop via CSS. */}
           <button
             className="log-rail-toggle"
             aria-label="Toggle log calendar"
@@ -249,7 +288,7 @@ function DocsInner({ isOwner, onExit }) {
         />
       )}
 
-      <main className="docs-main">
+      <main className="docs-main" ref={mainRef}>
         {logView && (
           <>
             <div className="docs-doc-header log-day-header">

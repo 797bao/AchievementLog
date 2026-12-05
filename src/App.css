@@ -271,24 +271,57 @@
 
 /* ── Mobile breakpoint ── */
 @media (max-width: 768px) {
+  /* Phone (2026-12-05): every control sits at the BOTTOM, in thumb reach -
+     the MyStats app shows these pages in a WebView whose bottom edge is right
+     above its own native page buttons. */
   .hamburger {
     display: flex;
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  /* ...except under the docs image lightbox, whose Delete button takes that spot */
+  .app:has(.doc-lightbox) > .hamburger {
+    display: none;
   }
 
+  /* The nav drawer becomes a bottom sheet. It stays under the menu button
+     (z 1000 < 1100) so the same button closes it; the bottom padding keeps
+     the sheet's last row clear of that button. */
   .sidebar {
     position: fixed;
-    top: 0;
+    top: auto;
     left: 0;
+    right: 0;
     bottom: 0;
     z-index: 1000;
-    transform: translateX(-100%);
+    width: auto;
+    min-width: 0;
+    max-height: 75vh;
+    border-right: none;
+    border-top: 1px solid #3c3f47;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%);
     transition: transform 0.25s ease;
-    width: 220px;
-    min-width: 220px;
+  }
+  .sidebar > * { flex-shrink: 0; }   /* scroll the sheet, don't squash its rows */
+  .sidebar::before {                 /* grab handle */
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 2px;
+    background: #5f6368;
+  }
+  .sidebar-header {
+    padding: 12px 20px 12px;
   }
 
   .sidebar.open {
-    transform: translateX(0);
+    transform: translateY(0);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
   }
 
   .sidebar-overlay {
@@ -300,7 +333,8 @@
   }
 
   .content {
-    padding: 16px 14px;
-    padding-top: 52px; /* room for hamburger */
+    /* the menu button moved to the bottom: the top is free, the bottom keeps
+       the last rows scrollable clear of the button */
+    padding: 16px 14px calc(64px + env(safe-area-inset-bottom, 0px));
   }
 }
