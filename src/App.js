@@ -464,6 +464,22 @@ function App() {
     setSidebarOpen(false);
   };
 
+  // Private site (2026-12-05): the database is owner-only, so nothing is shown until the owner signs in.
+  // Anyone else gets the sign-in screen only (a non-owner who signs in is told so and can sign out).
+  if (!authReady) return <div className="gate" />;
+  if (!isOwner) {
+    return (
+      <div className="gate">
+        <div className="gate-card">
+          <div className="gate-title">Private</div>
+          {user
+            ? <><div className="gate-sub">This account has no access.</div><button className="auth-btn" onClick={handleSignOut}>Sign out</button></>
+            : <button className="auth-btn" onClick={handleSignIn}>Sign in</button>}
+        </div>
+      </div>
+    );
+  }
+
   // Keep all components mounted to preserve Firebase subscriptions & state.
   // Only the active section is visible; others are hidden with CSS.
 
