@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { ref, onValue, set as fbSet, remove, get } from 'firebase/database';
 import { onAuthStateChanged, signInWithPopup, signInWithCustomToken, signInWithCredential, GoogleAuthProvider, signOut } from 'firebase/auth';
 import { database, auth, googleProvider } from './firebase';
+import { handedGoogleIdToken } from './handoff';
 import CardioAchievements from './CardioAchievements';
 import StrengthAchievements from './StrengthAchievements';
 import DevAchievements from './DevAchievements';
@@ -116,13 +117,13 @@ function App() {
   }, []);
 
   // Widget WebView auto-auth: Google's OAuth popup is blocked inside Android
-  // WebViews, so the MyStats app appends ?googleIdToken=<the phone's Google
-  // sign-in> and we sign in with it directly. Firebase persistence keeps the session after.
+  // WebViews, so the MyStats app hands over #googleIdToken=<the phone's Google
+  // sign-in> (handoff.js) and we sign in with it directly. Firebase persistence keeps the session after.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    // googleIdToken: the phone's Google sign-in (current). authToken: a
-    // custom token, still accepted from older callers.
-    const googleIdToken = params.get('googleIdToken');
+    // googleIdToken: the phone's Google sign-in (current: in the #, read by handoff.js; older app
+    // versions put it in the ?query). authToken: a custom token, still accepted from older callers.
+    const googleIdToken = handedGoogleIdToken || params.get('googleIdToken');
     const token = params.get('authToken');
     const signIn = googleIdToken
       ? signInWithCredential(auth, GoogleAuthProvider.credential(googleIdToken))
